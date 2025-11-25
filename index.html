@@ -1,0 +1,185 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Interview Q/A Generator</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #1e1e2f, #000);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* Scroll enable properly */
+        #resultsContainer {
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Smooth collapsible */
+        .collapse-content {
+            overflow: hidden;
+            height: 0px;
+            transition: height 0.35s ease;
+        }
+    </style>
+</head>
+
+<body class="h-screen w-full flex items-center justify-center text-white relative">
+
+    <!-- Top Left Title -->
+    <h1 class="absolute top-6 left-6 text-xl tracking-wide opacity-80">Interview AI</h1>
+
+    <!-- Main Card -->
+    <div id="mainCard" class="glass w-[90%] md:w-[55%] p-8 rounded-2xl shadow-xl">
+
+        <h2 class="text-3xl mb-6 text-center font-semibold tracking-wide">
+            AI Interview Q/A Generator
+        </h2>
+
+        <!-- Input -->
+        <input id="jobInput" 
+               class="w-full px-4 py-3 rounded-lg bg-black/20 border border-white/10 focus:outline-none focus:border-indigo-500"
+               placeholder="Enter Job Title...">
+
+        <!-- Button -->
+        <button id="generateBtn"
+                class="w-full mt-4 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-lg hover:shadow-indigo-500/50 transition">
+            Generate Interview Q/A
+        </button>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden text-center mt-4 text-indigo-400 text-sm">
+            Generating<span id="dots"></span>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsContainer" class="mt-6"></div>
+
+    </div>
+
+    <script>
+        const btn = document.getElementById("generateBtn");
+        const loading = document.getElementById("loading");
+        const dots = document.getElementById("dots");
+        const resultsBox = document.getElementById("resultsContainer");
+
+        /* Loading Animation */
+        setInterval(() => {
+            dots.textContent = dots.textContent.length < 3 ? dots.textContent + "." : "";
+        }, 400);
+
+        /* Fake Gemini Response (Demo Data) */
+        function generateFakeData(job) {
+            let data = {
+                questions: [],
+                answers: [],
+                tips: []
+            };
+
+            for (let i = 1; i <= 10; i++) {
+                data.questions.push(`Q${i}: ${job} interview ka sawal number ${i}.`);
+                data.answers.push(`A${i}: Is sawal ka best professional jawab number ${i}.`);
+            }
+
+            for (let i = 1; i <= 5; i++) {
+                data.tips.push(`Tip ${i}: ${job} interview ke liye expert mashwara.`);
+            }
+
+            return data;
+        }
+
+        /* Create Expandable Card */
+        function createCard(question, answer, index) {
+            return `
+                <div class="glass p-4 rounded-xl mb-4 border border-white/10">
+                    <button class="w-full text-left font-semibold text-lg" onclick="toggleCollapse(${index})">
+                        ${question}
+                    </button>
+
+                    <div id="col${index}" class="collapse-content">
+                        <p class="mt-3 text-sm opacity-90">${answer}</p>
+
+                        <button onclick="copyText(\`${answer}\`)"
+                                class="mt-3 px-3 py-1 text-xs bg-indigo-500 rounded hover:bg-indigo-400">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* Collapse Logic */
+        function toggleCollapse(i) {
+            const el = document.getElementById("col" + i);
+
+            if (el.style.height === "0px" || !el.style.height) {
+                el.style.height = el.scrollHeight + "px";
+            } else {
+                el.style.height = "0px";
+            }
+        }
+
+        /* Copy Function */
+        function copyText(t) {
+            navigator.clipboard.writeText(t);
+        }
+
+        /* Main Generate */
+        btn.addEventListener("click", () => {
+            const job = document.getElementById("jobInput").value.trim();
+            if (!job) return alert("Job Title likho!");
+
+            resultsBox.innerHTML = "";
+            loading.classList.remove("hidden");
+
+            setTimeout(() => {
+                const data = generateFakeData(job);
+
+                loading.classList.add("hidden");
+
+                let html = "";
+
+                data.questions.forEach((q, i) => {
+                    html += createCard(q, data.answers[i], i);
+                });
+
+                /* Tips Section */
+                html += `
+                    <div class="glass p-4 rounded-xl border border-white/10">
+                        <h3 class="text-xl mb-2 font-semibold">Expert Tips</h3>
+                        <ul class="list-disc ml-6 space-y-1 opacity-90">
+                            ${data.tips.map(t => `<li>${t}</li>`).join("")}
+                        </ul>
+                    </div>
+                `;
+
+                resultsBox.innerHTML = html;
+
+                // Fade Animation
+                gsap.from("#resultsContainer > *", {
+                    opacity: 0,
+                    y: 20,
+                    duration: 0.4,
+                    stagger: 0.08
+                });
+
+            }, 1200);
+        });
+    </script>
+
+</body>
+</html>
